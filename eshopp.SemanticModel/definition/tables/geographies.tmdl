@@ -1,0 +1,63 @@
+table geographies
+	lineageTag: 56bc0583-197f-49af-ad53-dd47ae215dd0
+
+	column geography_country
+		dataType: string
+		lineageTag: 4c222dfb-db31-49fd-af99-92dfc8ba9c09
+		summarizeBy: none
+		sourceColumn: geography_country
+
+		annotation SummarizationSetBy = Automatic
+
+	column geography_state
+		dataType: string
+		lineageTag: 0723c4da-6e42-478c-b56e-5559bc3bfd70
+		summarizeBy: none
+		sourceColumn: geography_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column geography_city
+		dataType: string
+		lineageTag: c300bede-8435-40f5-8cc6-0fd1a20a1a0f
+		summarizeBy: none
+		sourceColumn: geography_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column geography_population
+		dataType: int64
+		formatString: 0
+		lineageTag: 2c71efdd-d72b-47ac-bd9e-8ee117ef76bf
+		summarizeBy: sum
+		sourceColumn: geography_population
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'geography_country Hierarchy'
+		lineageTag: 61e123a5-2630-46dd-abc1-53f6ac350eb3
+
+		level geography_country
+			lineageTag: 5b4968ca-ae57-4a3d-b555-575dc1d46af2
+			column: geography_country
+
+		level geography_state
+			lineageTag: e0c5d6ce-1fc9-417a-8875-a25c28fca265
+			column: geography_state
+
+		level geography_city
+			lineageTag: 52dd10b3-12f9-4a96-98de-2ed2fffb3620
+			column: geography_city
+
+	partition geographies = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Gerard\Developer\dataviz-project\geographies.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"geography_country", type text}, {"geography_state", type text}, {"geography_city", type text}, {"geography_population", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
